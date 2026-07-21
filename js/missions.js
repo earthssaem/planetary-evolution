@@ -23,8 +23,9 @@ export function matchesTarget(sim, mission) {
  * @param sim main.js의 시뮬레이터 컨트롤러
  * @param mission dialogue.MISSIONS 항목
  * @param opts.skipQuizzes 지구(3막)처럼 보고서 대신 별도 연출로 이어질 때
+ * @param opts.onBeforeReveal 노이즈가 걷히기 직전 호출 (지구 단계 연출 준비용)
  */
-export async function runMission(sim, mission, { skipQuizzes = false } = {}) {
+export async function runMission(sim, mission, { skipQuizzes = false, onBeforeReveal = null } = {}) {
   missionTag().hidden = false;
   missionTag().textContent = mission.codeName;
   caption().textContent = `${mission.id} — 데이터 파손 상태`;
@@ -60,6 +61,7 @@ export async function runMission(sim, mission, { skipQuizzes = false } = {}) {
   // 복원 연출: 노이즈가 걷히고 채도가 살아난다
   sayPassive(mission.successSay);
   await delay(700);
+  if (onBeforeReveal) onBeforeReveal();
   setCorrupted(false);
   await delay(1700);
   caption().textContent = mission.resultName;

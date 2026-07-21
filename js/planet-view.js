@@ -73,3 +73,33 @@ export function updatePlanetView(state) {
 export function setCorrupted(on) {
   $('planet-svg').classList.toggle('corrupted', on);
 }
+
+// 엔딩: 구름이 흐르는 "살아 움직이는" 상태
+export function setAlive(on) {
+  $('planet-svg').classList.toggle('alive', on);
+}
+
+/**
+ * 지구 최종 복원 연출용: 권역이 하나씩 깨어나는 중간 단계를 렌더링한다.
+ * base는 지구 조건의 실제 computeState 결과, stage에 따라 아직 형성 전인
+ * 권역을 가린 합성 상태를 만들어 같은 렌더러로 그린다.
+ * @param stage 'barren'(맨 암석) | 'atmo'(+대기) | 'hydro'(+바다) | 'bio'(완성)
+ */
+export function renderEarthStage(stage, base) {
+  const s = { ...base, spheres: { ...base.spheres } };
+  if (stage === 'barren') {
+    s.A = 0;
+    s.hasAtmo = false;
+    s.water = 'lost';
+    s.spheres.atmo = false;
+    s.spheres.hydro = false;
+    s.spheres.bio = false;
+  } else if (stage === 'atmo') {
+    s.water = 'lost';
+    s.spheres.hydro = false;
+    s.spheres.bio = false;
+  } else if (stage === 'hydro') {
+    s.spheres.bio = false;
+  }
+  updatePlanetView(s);
+}

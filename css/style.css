@@ -1,5 +1,14 @@
 /* ARCHIVE 705 — 스타일 */
 
+/* 셀프호스팅 폰트: 학교망 등 외부 CDN 차단 환경에서도 동작 */
+@font-face {
+  font-family: "Pretendard Variable";
+  src: url("../assets/fonts/PretendardVariable.woff2") format("woff2-variations");
+  font-weight: 45 920;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --bg-top: #0a0e2a;
   --bg-mid: #141238;
@@ -67,6 +76,21 @@ body {
 }
 .brand-name { font-weight: 800; letter-spacing: 0.14em; font-size: 1.05rem; }
 .brand-sub { color: var(--ink-dim); font-size: 0.8rem; }
+.header-right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: flex-end; }
+
+/* 진행 단계 인디케이터 */
+.progress { list-style: none; display: flex; gap: 10px; }
+.progress li { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.progress .p-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: rgba(160, 180, 255, 0.22);
+  border: 1px solid var(--line);
+  transition: all var(--dur) var(--ease);
+}
+.progress .p-label { font-size: 0.6rem; color: var(--ink-dim); }
+.progress li.done .p-dot { background: var(--c-bio); border-color: var(--c-bio); }
+.progress li.current .p-dot { background: var(--c-atmo); border-color: var(--c-atmo); box-shadow: 0 0 8px var(--c-atmo); }
+.progress li.current .p-label { color: var(--ink); font-weight: 700; }
 .mission-tag {
   font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em;
   color: var(--c-atmo);
@@ -135,6 +159,14 @@ body {
 #lava-cracks path {
   stroke: #ffb35c; stroke-width: 5; stroke-linecap: round;
   filter: drop-shadow(0 0 6px #ff7a3c);
+}
+
+/* 엔딩 이후 "살아 움직이는" 행성: 구름이 천천히 흐른다 */
+#planet-svg.alive #clouds ellipse { animation: clouds-drift 16s ease-in-out infinite alternate; }
+#planet-svg.alive #clouds ellipse:nth-child(2n) { animation-duration: 21s; animation-direction: alternate-reverse; }
+@keyframes clouds-drift {
+  from { transform: translateX(-7px); }
+  to { transform: translateX(7px); }
 }
 
 .section-labels line { stroke: rgba(220, 230, 255, 0.4); stroke-width: 1; }
@@ -258,6 +290,8 @@ input[type="range"]:disabled { cursor: not-allowed; }
 .readout dd.hot { color: var(--c-hot); }
 .readout dd.cold { color: var(--c-cold); }
 .readout dd.good { color: var(--c-bio); }
+.readout-wide { grid-column: 1 / -1; }
+.readout-wide dd { font-size: 1rem; }
 
 /* ── 권역 배지 ────────────────────────── */
 .badges { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -349,15 +383,55 @@ input[type="range"]:disabled { cursor: not-allowed; }
 @keyframes lumen-spin { to { transform: rotate(360deg); } }
 
 .lumen-bubble {
+  position: relative;
   background: rgba(18, 24, 56, 0.92);
   border: 1px solid rgba(159, 216, 255, 0.45);
   border-radius: 16px 16px 16px 4px;
-  padding: 13px 16px;
+  padding: 13px 34px 13px 16px;
   box-shadow: 0 6px 24px rgba(4, 6, 24, 0.6), 0 0 18px rgba(124, 196, 255, 0.12);
   cursor: pointer;
   transition: opacity 300ms var(--ease), transform 300ms var(--ease);
 }
-.lumen-bubble.hidden { opacity: 0; transform: translateY(8px); pointer-events: none; }
+.lumen-bubble.hidden, .lumen-bubble.collapsed { opacity: 0; transform: translateY(8px); pointer-events: none; }
+.lumen-min {
+  position: absolute; top: 6px; right: 8px;
+  font: inherit; font-size: 0.8rem; line-height: 1;
+  color: var(--ink-dim);
+  background: none; border: none;
+  padding: 4px 6px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.lumen-min:hover { color: var(--ink); background: rgba(124, 196, 255, 0.12); }
+.lumen-orb.pending .lumen-ring { stroke: #ffd98a; animation-duration: 4s; }
+.lumen-orb.pending { filter: drop-shadow(0 0 10px rgba(255, 217, 138, 0.5)); }
+
+/* 대사 기록 로그 */
+.lumen-log {
+  background: rgba(14, 18, 44, 0.96);
+  border: 1px solid rgba(159, 216, 255, 0.35);
+  border-radius: 14px;
+  width: min(440px, calc(100vw - 28px));
+  max-height: min(46vh, 380px);
+  display: flex; flex-direction: column;
+  box-shadow: 0 10px 34px rgba(4, 6, 24, 0.7);
+}
+.lumen-log-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 14px;
+  font-size: 0.76rem; font-weight: 800; letter-spacing: 0.1em;
+  color: var(--c-atmo);
+  border-bottom: 1px solid var(--line);
+}
+.lumen-log-close {
+  font: inherit; color: var(--ink-dim);
+  background: none; border: none;
+  cursor: pointer; padding: 4px 8px; border-radius: 6px;
+}
+.lumen-log-close:hover { color: var(--ink); background: rgba(124, 196, 255, 0.12); }
+.lumen-log ul { list-style: none; overflow-y: auto; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
+.lumen-log li { font-size: 0.84rem; color: var(--ink); }
+.lumen-log li::before { content: "루멘  |  "; color: var(--c-atmo); font-weight: 800; font-size: 0.72rem; }
 .lumen-bubble p { font-size: 0.92rem; min-height: 1.4em; white-space: pre-wrap; }
 .lumen-bubble p::before { content: "루멘  |  "; color: var(--c-atmo); font-weight: 800; font-size: 0.78rem; }
 .lumen-next { display: block; text-align: right; font-size: 0.7rem; color: var(--c-atmo); margin-top: 6px; animation: twinkle 1.4s ease-in-out infinite; }
@@ -509,6 +583,18 @@ input[type="range"]:disabled { cursor: not-allowed; }
   .readouts, .badges { grid-template-columns: 1fr 1fr; }
   .brand-sub { display: none; }
   .card .actions .btn { flex: 1; }
+}
+
+/* 스크린리더 전용 */
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  clip-path: inset(50%); overflow: hidden; white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .progress .p-label { display: none; }
+  .progress { gap: 7px; }
 }
 
 /* 접근성: 모션 최소화 */

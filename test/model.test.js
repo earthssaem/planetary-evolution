@@ -23,6 +23,7 @@ function check(name, cond, detail) {
   check('생물권 없음', !s.spheres.bio);
   check('지질 활동 유지', s.geoActive);
   check('인과: d-runaway', s.chains.includes('d-runaway'));
+  check('밤낮 편차 작음(두꺼운 대기)', s.dayNightSwing <= 15, String(s.dayNightSwing));
 }
 
 // ── 화성 (d=1.54, m=0.11) ─────────────────────────────
@@ -38,6 +39,7 @@ function check(name, cond, detail) {
   check('생물권 없음', !s.spheres.bio);
   check('인과: 태양풍 대기 박탈', s.chains.includes('m-low-cool'));
   check('인과: 암석권', s.chains.includes('m-low-lith'));
+  check('밤낮 편차 큼(대기 없음)', s.dayNightSwing >= 90, String(s.dayNightSwing));
 }
 
 // ── 지구 (d=1, m=1) ───────────────────────────────────
@@ -50,6 +52,7 @@ function check(name, cond, detail) {
   check('자기장 있음', s.magnetField);
   check('권역 4개 모두 형성', s.spheres.geo && s.spheres.atmo && s.spheres.hydro && s.spheres.bio);
   check('인과: bio', s.chains.includes('bio'));
+  check('밤낮 편차 작음', s.dayNightSwing <= 15, String(s.dayNightSwing));
 }
 
 // ── 경계값 ────────────────────────────────────────────

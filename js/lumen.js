@@ -1,25 +1,79 @@
 // ARCHIVE 705 — 복원 보조 유닛 루멘
 // say(): 대사 배열을 타이핑 연출로 순서대로 출력. 탭하면 타이핑 완료 → 다음 대사.
 // 반환 Promise는 마지막 대사까지 읽었을 때 resolve된다.
+// 부가 기능: 지나간 대사 로그(구체 탭), 말풍선 접기(─ 버튼), 키보드 조작.
 
 const el = {
   root: null, bubble: null, text: null, next: null,
+  orb: null, log: null, logList: null,
 };
 
-let typing = null;   // 진행 중 타이핑 인터벌
+let typing = null;   // 진행 중 타이핑 { timer, full, resolve }
 let advance = null;  // 현재 탭 대기 resolver
 const TYPE_MS = 18;
+const history = []; // 표시된 모든 대사
 
 export function initLumen() {
   el.root = document.getElementById('lumen');
   el.bubble = document.getElementById('lumen-bubble');
   el.text = document.getElementById('lumen-text');
   el.next = document.getElementById('lumen-next');
+  el.orb = document.getElementById('lumen-orb');
+  el.log = document.getElementById('lumen-log');
+  el.logList = document.getElementById('lumen-log-list');
+
   el.bubble.addEventListener('click', onTap);
+  el.bubble.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTap(); }
+  });
+
+  document.getElementById('lumen-min').addEventListener('click', (e) => {
+    e.stopPropagation();
+    collapse(true);
+  });
+
+  el.orb.addEventListener('click', onOrbTap);
+  el.orb.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOrbTap(); }
+  });
+  document.getElementById('lumen-log-close').addEventListener('click', () => { el.log.hidden = true; });
 }
 
 export function showLumen() {
   el.root.hidden = false;
+}
+
+// 대사 출력 중(타이핑 또는 탭 대기)인지 — 안내를 덮어써도 되는지 판단용
+export function isBusy() {
+  return typing !== null || advance !== null;
+}
+
+function collapse(on) {
+  el.bubble.classList.toggle('collapsed', on);
+  el.orb.classList.toggle('pending', on && !el.bubble.classList.contains('hidden'));
+}
+
+function onOrbTap() {
+  if (el.bubble.classList.contains('collapsed') && !el.bubble.classList.contains('hidden')) {
+    collapse(false); // 접힌 말풍선 다시 펴기
+  } else {
+    toggleLog();
+  }
+}
+
+function toggleLog() {
+  if (el.log.hidden) {
+    el.logList.innerHTML = '';
+    for (const line of history.slice(-40)) {
+      const li = document.createElement('li');
+      li.textContent = line;
+      el.logList.appendChild(li);
+    }
+    el.log.hidden = false;
+    el.logList.scrollTop = el.logList.scrollHeight;
+  } else {
+    el.log.hidden = true;
+  }
 }
 
 function onTap() {
@@ -37,9 +91,15 @@ function onTap() {
   }
 }
 
+function openBubble() {
+  el.bubble.classList.remove('hidden');
+  collapse(false); // 새 대사가 오면 접힘 해제
+}
+
 function typeLine(line) {
+  history.push(line);
   return new Promise((resolve) => {
-    el.bubble.classList.remove('hidden');
+    openBubble();
     el.next.hidden = true;
     el.text.textContent = '';
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -78,7 +138,8 @@ export async function say(lines, { keepOpen = false } = {}) {
 
 // 탭 대기 없이 띄워 두기만 하는 짧은 안내 (진행을 막지 않음)
 export function sayPassive(line) {
-  el.bubble.classList.remove('hidden');
+  history.push(line);
+  openBubble();
   el.next.hidden = true;
   el.text.textContent = line;
   advance = null;
@@ -87,4 +148,5 @@ export function sayPassive(line) {
 
 export function hideBubble() {
   el.bubble.classList.add('hidden');
+  el.orb.classList.remove('pending');
 }

@@ -64,13 +64,16 @@ export function computeState(d, m) {
     tempC = T0C + CONST.GREENHOUSE_WEAK * A;
   }
 
-  // 5. 대기압 표시 (지구=1)
+  // 5. 대기압 표시 (지구=1) — 폭주 온실에서도 대기 보유량에 비례
   let pressure;
   if (greenhouse === 'runaway') {
-    pressure = 90 + (0.8 - d) * 70; // d=0.73 → 약 95
+    pressure = (90 + (0.8 - d) * 70) * A; // d=0.73, A=1 → 약 95
   } else {
     pressure = Math.max(0.01, A);
   }
+
+  // 5-1. 밤낮 온도 차: 대기가 없으면 열을 붙잡지 못해 편차가 크다
+  const dayNightSwing = Math.round(10 + (1 - A) * 90);
 
   // 6. 물의 상태
   // 대기가 거의 없으면 액체 물이 표면에 머물 수 없다 (승화·우주로 유실)
@@ -104,7 +107,7 @@ export function computeState(d, m) {
     d, m,
     A, hasAtmo,
     tempC, T0C, greenhouse,
-    pressure,
+    pressure, dayNightSwing,
     water,
     magnetField, geoActive, thickLithosphere,
     spheres,

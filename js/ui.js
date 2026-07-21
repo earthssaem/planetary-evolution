@@ -9,7 +9,18 @@ export function showOverlay(innerHTML) {
   content().innerHTML = innerHTML;
   overlay().hidden = false;
   overlay().scrollTop = 0;
+  // 키보드 사용자를 위해 첫 버튼으로 포커스 이동
+  content().querySelector('button')?.focus({ preventScroll: true });
   return content();
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
 }
 
 export function hideOverlay() {
@@ -50,45 +61,60 @@ export function showBrief(mission, { buttonLabel = '복원 시뮬레이션 시�
 }
 
 /**
- * 퀴즈 오버레이. 정답을 고를 때까지 유지 (오답 → 힌트 표시 후 재도전).
+ * 퀴즈 오버레이. 정답을 고를 때까지 유지.
+ * - 선택지는 매번 무작위 순서로 제시 (답 위치 공유 방지)
+ * - 오답 → 힌트 표시. 오답 2회마다 선택지를 다시 섞어 재출제 (소거법 방지)
  * @param quiz {title, question, options:[{text, correct}], hint}
  * @returns Promise — 정답 후 resolve
  */
 export function runQuiz(quiz) {
   return new Promise((resolve) => {
-    const optionsHTML = quiz.options
-      .map((o, i) => `<button class="quiz-option" data-i="${i}">${escapeHTML(o.text)}</button>`)
-      .join('');
-    const root = showOverlay(`
-      <div class="card">
-        <span class="intro-step">${escapeHTML(quiz.title)}</span>
-        <h2>${escapeHTML(quiz.question)}</h2>
-        <div class="quiz-options">${optionsHTML}</div>
-        <div id="quiz-hint-slot"></div>
-        <div class="actions"><button class="btn primary" id="quiz-done" hidden>확인</button></div>
-      </div>
-    `);
-    const buttons = [...root.querySelectorAll('.quiz-option')];
-    const hintSlot = root.querySelector('#quiz-hint-slot');
-    const doneBtn = root.querySelector('#quiz-done');
+    let wrongCount = 0;
 
-    buttons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const opt = quiz.options[Number(btn.dataset.i)];
-        if (opt.correct) {
-          btn.classList.add('correct');
-          buttons.forEach((b) => (b.disabled = true));
-          hintSlot.innerHTML = '';
-          doneBtn.hidden = false;
-          doneBtn.classList.add('pulse');
-          doneBtn.addEventListener('click', () => { hideOverlay(); resolve(); }, { once: true });
-        } else {
-          btn.classList.add('wrong');
-          btn.disabled = true;
-          hintSlot.innerHTML = `<div class="quiz-hint">${escapeHTML(quiz.hint)}</div>`;
-        }
+    const render = (reshuffled) => {
+      const options = shuffle(quiz.options);
+      const optionsHTML = options
+        .map((o, i) => `<button class="quiz-option" data-i="${i}">${escapeHTML(o.text)}</button>`)
+        .join('');
+      const hintHTML = wrongCount > 0
+        ? `<div class="quiz-hint">${escapeHTML(quiz.hint)}${reshuffled ? '<br><small class="dim">선택지 순서를 다시 섞었습니다. 힌트를 참고해 골라 보세요.</small>' : ''}</div>`
+        : '';
+      const root = showOverlay(`
+        <div class="card">
+          <span class="intro-step">${escapeHTML(quiz.title)}</span>
+          <h2>${escapeHTML(quiz.question)}</h2>
+          <div class="quiz-options">${optionsHTML}</div>
+          <div id="quiz-hint-slot">${hintHTML}</div>
+          <div class="actions"><button class="btn primary" id="quiz-done" hidden>확인</button></div>
+        </div>
+      `);
+      const buttons = [...root.querySelectorAll('.quiz-option')];
+      const hintSlot = root.querySelector('#quiz-hint-slot');
+      const doneBtn = root.querySelector('#quiz-done');
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const opt = options[Number(btn.dataset.i)];
+          if (opt.correct) {
+            btn.classList.add('correct');
+            buttons.forEach((b) => (b.disabled = true));
+            hintSlot.innerHTML = '';
+            doneBtn.hidden = false;
+            doneBtn.classList.add('pulse');
+            doneBtn.focus({ preventScroll: true });
+            doneBtn.addEventListener('click', () => { hideOverlay(); resolve(); }, { once: true });
+          } else {
+            wrongCount++;
+            btn.classList.add('wrong');
+            btn.disabled = true;
+            hintSlot.innerHTML = `<div class="quiz-hint">${escapeHTML(quiz.hint)}</div>`;
+            if (wrongCount % 2 === 0) setTimeout(() => render(true), 900);
+          }
+        });
       });
-    });
+    };
+
+    render(false);
   });
 }
 

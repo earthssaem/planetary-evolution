@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ARCHIVE 705 — 잃어버린 행성의 기록</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='%234d8df0'/%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%237cc4ff' stroke-width='1.6' stroke-dasharray='4 5'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preload" href="assets/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -17,7 +17,16 @@
     <span class="brand-name">ARCHIVE 705</span>
     <span class="brand-sub">행성 기록 복원 시뮬레이터</span>
   </div>
-  <div id="mission-tag" class="mission-tag" hidden></div>
+  <div class="header-right">
+    <ol id="progress" class="progress" aria-label="진행 단계">
+      <li data-stage="intro"><span class="p-dot"></span><span class="p-label">인트로</span></li>
+      <li data-stage="act1"><span class="p-dot"></span><span class="p-label">1막</span></li>
+      <li data-stage="venus"><span class="p-dot"></span><span class="p-label">금성</span></li>
+      <li data-stage="mars"><span class="p-dot"></span><span class="p-label">화성</span></li>
+      <li data-stage="earth"><span class="p-dot"></span><span class="p-label">지구</span></li>
+    </ol>
+    <div id="mission-tag" class="mission-tag" hidden></div>
+  </div>
 </header>
 
 <main id="sim-screen" class="sim-screen" hidden>
@@ -157,6 +166,7 @@
         <div class="readout"><dt>대기압 <small>(지구=1)</small></dt><dd id="read-pressure">1.0</dd></div>
         <div class="readout"><dt>물의 상태</dt><dd id="read-water">액체</dd></div>
         <div class="readout"><dt>자기장</dt><dd id="read-magnet">있음</dd></div>
+        <div class="readout readout-wide"><dt>밤낮 온도 차</dt><dd id="read-swing">약 ±10℃</dd></div>
       </dl>
       <h2 class="panel-title">권역 형성</h2>
       <ul class="badges" id="badges">
@@ -181,11 +191,19 @@
 
 <!-- 루멘 -->
 <div id="lumen" class="lumen" hidden>
-  <div id="lumen-bubble" class="lumen-bubble" role="status">
+  <div id="lumen-log" class="lumen-log" hidden>
+    <div class="lumen-log-head">
+      <span>대사 기록</span>
+      <button id="lumen-log-close" class="lumen-log-close" aria-label="대사 기록 닫기">✕</button>
+    </div>
+    <ul id="lumen-log-list"></ul>
+  </div>
+  <div id="lumen-bubble" class="lumen-bubble" role="button" tabindex="0" aria-label="루멘의 말. 탭하면 다음으로 진행">
+    <button id="lumen-min" class="lumen-min" aria-label="말풍선 접기">─</button>
     <p id="lumen-text"></p>
     <span id="lumen-next" class="lumen-next" hidden>▼ 탭하여 계속</span>
   </div>
-  <div class="lumen-orb" aria-label="복원 보조 유닛 루멘">
+  <div id="lumen-orb" class="lumen-orb" role="button" tabindex="0" aria-label="루멘. 탭하면 대사 기록을 열거나 접힌 말풍선을 다시 폅니다">
     <svg viewBox="0 0 80 80" aria-hidden="true">
       <defs>
         <radialGradient id="lumen-grad">
@@ -201,6 +219,8 @@
     </svg>
   </div>
 </div>
+
+<div id="sr-status" class="visually-hidden" aria-live="polite"></div>
 
 <script type="module" src="js/main.js"></script>
 </body>
