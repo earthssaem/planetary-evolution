@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ARCHIVE 705 — 잃어버린 행성의 기록</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='%234d8df0'/%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%237cc4ff' stroke-width='1.6' stroke-dasharray='4 5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stars" aria-hidden="true"></div>
+
+<header class="app-header">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-name">ARCHIVE 705</span>
+    <span class="brand-sub">행성 기록 복원 시뮬레이터</span>
+  </div>
+  <div id="mission-tag" class="mission-tag" hidden></div>
+</header>
+
+<main id="sim-screen" class="sim-screen" hidden>
+  <!-- 행성 단면 + 슬라이더 -->
+  <section class="planet-column">
+    <div id="planet-panel" class="glass planet-panel">
+      <div id="planet-caption" class="planet-caption">시뮬레이션 행성</div>
+
+      <svg id="planet-svg" viewBox="0 0 460 460" role="img" aria-label="행성 단면 시뮬레이션 화면">
+        <defs>
+          <clipPath id="clip-left"><rect x="0" y="0" width="230" height="460"/></clipPath>
+          <clipPath id="clip-right"><rect x="230" y="0" width="230" height="460"/></clipPath>
+          <clipPath id="clip-planet"><circle cx="230" cy="230" r="150"/></clipPath>
+          <clipPath id="clip-noise"><circle cx="230" cy="230" r="168"/></clipPath>
+          <radialGradient id="atmo-grad">
+            <stop offset="70%" stop-color="var(--atmo-color, #7cc4ff)" stop-opacity="0"/>
+            <stop offset="86%" stop-color="var(--atmo-color, #7cc4ff)" stop-opacity="0.55"/>
+            <stop offset="100%" stop-color="var(--atmo-color, #7cc4ff)" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="core-grad">
+            <stop offset="0%" stop-color="#fff3c4"/>
+            <stop offset="70%" stop-color="#ffb347"/>
+            <stop offset="100%" stop-color="#e07b2f"/>
+          </radialGradient>
+          <radialGradient id="core-grad-cold">
+            <stop offset="0%" stop-color="#8f8a84"/>
+            <stop offset="100%" stop-color="#57534e"/>
+          </radialGradient>
+          <radialGradient id="mantle-grad">
+            <stop offset="35%" stop-color="#d8622b"/>
+            <stop offset="100%" stop-color="#8c3d1d"/>
+          </radialGradient>
+          <radialGradient id="mantle-grad-cold">
+            <stop offset="35%" stop-color="#6e6259"/>
+            <stop offset="100%" stop-color="#4a4340"/>
+          </radialGradient>
+          <filter id="noise-filter">
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/>
+            <feColorMatrix type="matrix" values="0 0 0 0 0.75  0 0 0 0 0.75  0 0 0 0 0.8  0 0 0 0.9 0"/>
+          </filter>
+        </defs>
+
+        <!-- 자기장 -->
+        <g id="magfield" class="magfield">
+          <path d="M 230 40 C 60 40 60 420 230 420" fill="none"/>
+          <path d="M 230 70 C 110 70 110 390 230 390" fill="none"/>
+          <path d="M 230 40 C 400 40 400 420 230 420" fill="none"/>
+          <path d="M 230 70 C 350 70 350 390 230 390" fill="none"/>
+        </g>
+
+        <!-- 대기층 발광 -->
+        <circle id="atmo-halo" cx="230" cy="230" r="150" fill="url(#atmo-grad)"/>
+
+        <g id="planet-body">
+          <!-- 오른쪽 절반: 표면 -->
+          <g clip-path="url(#clip-right)">
+            <circle id="surface-base" cx="230" cy="230" r="150" fill="#1b5fae"/>
+            <g clip-path="url(#clip-planet)">
+              <g id="lava-cracks" class="layer-toggle">
+                <path d="M 250 96 q 30 40 12 86 q -14 40 26 74 q 30 28 18 84" fill="none"/>
+                <path d="M 310 120 q -18 52 16 92 q 24 34 6 90" fill="none"/>
+                <path d="M 240 180 q 44 12 60 52 q 14 36 56 40" fill="none"/>
+              </g>
+              <g id="land" class="layer-toggle">
+                <path d="M 255 120 q 45 -10 68 22 q 16 24 -6 44 q -30 24 -62 8 q -28 -16 -18 -46 q 6 -20 18 -28 Z" fill="#3f8f52"/>
+                <path d="M 300 250 q 40 -6 54 26 q 10 28 -16 44 q -32 18 -56 -4 q -20 -20 -6 -44 q 8 -14 24 -22 Z" fill="#3f8f52"/>
+                <path d="M 245 320 q 26 -4 34 18 q 6 20 -14 30 q -24 10 -38 -8 q -10 -16 2 -30 Z" fill="#3f8f52"/>
+              </g>
+              <g id="ice-caps" class="layer-toggle">
+                <ellipse cx="292" cy="98" rx="80" ry="34" fill="#eaf6ff"/>
+                <ellipse cx="292" cy="362" rx="80" ry="34" fill="#eaf6ff"/>
+              </g>
+              <g id="clouds" class="layer-toggle">
+                <ellipse cx="290" cy="150" rx="58" ry="14" fill="#ffffff"/>
+                <ellipse cx="330" cy="220" rx="48" ry="12" fill="#ffffff"/>
+                <ellipse cx="280" cy="295" rx="64" ry="14" fill="#ffffff"/>
+                <ellipse cx="335" cy="350" rx="40" ry="11" fill="#ffffff"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- 왼쪽 절반: 내부 단면 -->
+          <g clip-path="url(#clip-left)">
+            <circle id="mantle" cx="230" cy="230" r="150" fill="url(#mantle-grad)"/>
+            <circle id="core" cx="230" cy="230" r="62" fill="url(#core-grad)"/>
+            <circle id="lithosphere" cx="230" cy="230" r="144" fill="none" stroke="#7a5b3f" stroke-width="12"/>
+          </g>
+
+          <line x1="230" y1="80" x2="230" y2="380" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" stroke-dasharray="4 5"/>
+        </g>
+
+        <!-- 단면 라벨 -->
+        <g id="section-labels" class="section-labels" aria-hidden="true">
+          <g><line x1="230" y1="230" x2="118" y2="418"/><text x="112" y="436" text-anchor="middle">핵</text></g>
+          <g><line x1="146" y1="290" x2="62" y2="368"/><text x="56" y="386" text-anchor="middle">맨틀</text></g>
+          <g><line x1="112" y1="140" x2="52" y2="86"/><text id="litho-label" x="50" y="74" text-anchor="middle">암석권</text></g>
+        </g>
+
+        <!-- 복원 전 노이즈 -->
+        <g id="noise-overlay" class="noise-overlay" clip-path="url(#clip-noise)">
+          <circle cx="230" cy="230" r="168" filter="url(#noise-filter)"/>
+        </g>
+      </svg>
+    </div>
+
+    <div id="slider-panel" class="glass slider-panel">
+      <div class="slider-row" id="slider-row-d">
+        <div class="slider-head">
+          <label for="slider-d">태양과의 거리</label>
+          <output id="value-d" class="value-out" for="slider-d">1.00</output>
+        </div>
+        <input type="range" id="slider-d" min="0.5" max="2.0" step="0.01" value="1">
+        <div class="slider-scale" aria-hidden="true"><span>0.5 가까움</span><span>지구=1</span><span>2.0 멂</span></div>
+      </div>
+      <div class="slider-row" id="slider-row-m">
+        <div class="slider-head">
+          <label for="slider-m">행성 질량</label>
+          <output id="value-m" class="value-out" for="slider-m">1.00</output>
+        </div>
+        <input type="range" id="slider-m" min="0.05" max="1.5" step="0.01" value="1">
+        <div class="slider-scale" aria-hidden="true"><span>0.05 작음</span><span>지구=1</span><span>1.5 큼</span></div>
+      </div>
+      <div class="slider-actions">
+        <button id="btn-brief" class="btn ghost" hidden>의뢰서 다시 보기</button>
+        <button id="btn-restore" class="btn primary" hidden>복원 실행</button>
+        <button id="btn-proceed" class="btn primary" hidden>다음</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 수치·배지 + 인과 사슬 -->
+  <section class="side-column">
+    <div class="glass data-panel">
+      <h2 class="panel-title">관측 수치</h2>
+      <dl class="readouts">
+        <div class="readout"><dt>표면 온도</dt><dd id="read-temp">15℃</dd></div>
+        <div class="readout"><dt>대기압 <small>(지구=1)</small></dt><dd id="read-pressure">1.0</dd></div>
+        <div class="readout"><dt>물의 상태</dt><dd id="read-water">액체</dd></div>
+        <div class="readout"><dt>자기장</dt><dd id="read-magnet">있음</dd></div>
+      </dl>
+      <h2 class="panel-title">권역 형성</h2>
+      <ul class="badges" id="badges">
+        <li class="badge" id="badge-geo" data-sphere="geo"><span class="dot"></span><span class="badge-name">지권</span><span class="badge-state">O</span></li>
+        <li class="badge" id="badge-atmo" data-sphere="atmo"><span class="dot"></span><span class="badge-name">기권</span><span class="badge-state">X</span></li>
+        <li class="badge" id="badge-hydro" data-sphere="hydro"><span class="dot"></span><span class="badge-name">수권</span><span class="badge-state">X</span></li>
+        <li class="badge" id="badge-bio" data-sphere="bio"><span class="dot"></span><span class="badge-name">생물권</span><span class="badge-state">X</span></li>
+      </ul>
+    </div>
+
+    <div class="glass causal-panel">
+      <h2 class="panel-title">인과 사슬 분석</h2>
+      <div id="causal-groups"></div>
+    </div>
+  </section>
+</main>
+
+<!-- 오버레이 (인트로 / 의뢰서 / 퀴즈 / 정리 / 에필로그) -->
+<div id="overlay" class="overlay" hidden>
+  <div id="overlay-content" class="overlay-content"></div>
+</div>
+
+<!-- 루멘 -->
+<div id="lumen" class="lumen" hidden>
+  <div id="lumen-bubble" class="lumen-bubble" role="status">
+    <p id="lumen-text"></p>
+    <span id="lumen-next" class="lumen-next" hidden>▼ 탭하여 계속</span>
+  </div>
+  <div class="lumen-orb" aria-label="복원 보조 유닛 루멘">
+    <svg viewBox="0 0 80 80" aria-hidden="true">
+      <defs>
+        <radialGradient id="lumen-grad">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="45%" stop-color="#9fd8ff"/>
+          <stop offset="100%" stop-color="#3b7fd4"/>
+        </radialGradient>
+      </defs>
+      <circle cx="40" cy="40" r="30" fill="url(#lumen-grad)" class="lumen-body"/>
+      <circle cx="40" cy="40" r="36" fill="none" stroke="#9fd8ff" stroke-width="1.5" stroke-dasharray="6 10" class="lumen-ring"/>
+      <circle cx="33" cy="36" r="3.4" fill="#123055"/>
+      <circle cx="47" cy="36" r="3.4" fill="#123055"/>
+    </svg>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
